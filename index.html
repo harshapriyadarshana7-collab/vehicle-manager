@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vehicle Manager</title>
+  <meta name="description" content="Manage vehicles, fuel, service records, insurance & revenue licence reminders with smart sound alerts." />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+  <div id="splash" class="splash"><span class="logo">🚗</span><div><span class="spinner"></span> Loading your garage…</div></div>
+
+  <!-- ============ AUTH ============ -->
+  <section id="auth" class="auth hidden">
+    <div class="auth-art">
+      <div class="auth-brand"><span class="logo">🚗</span> Vehicle Manager</div>
+      <h1>Every vehicle.<br/>Every rupee.<br/><span>Every deadline.</span></h1>
+      <ul class="auth-feats">
+        <li><span class="ico ico-blue">🚙</span> Manage Vehicles</li>
+        <li><span class="ico ico-pink">⛽</span> Fuel Tracking</li>
+        <li><span class="ico ico-green">🔧</span> Service Records</li>
+        <li><span class="ico ico-purple">🛡️</span> Insurance Alerts</li>
+        <li><span class="ico ico-lime">🌿</span> PUC Reminders</li>
+        <li><span class="ico ico-orange">🔔</span> Smart Reminders</li>
+      </ul>
+    </div>
+    <div class="auth-card">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-auth-tab="login" role="tab">Sign in</button>
+        <button class="tab" data-auth-tab="register" role="tab">Create account</button>
+      </div>
+      <form id="loginForm" class="auth-form" autocomplete="on">
+        <h2>Welcome back 👋</h2>
+        <p class="muted">Sign in to see your garage.</p>
+        <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+        <label>Password<input type="password" name="password" required autocomplete="current-password" /></label>
+        <div class="form-error" hidden></div>
+        <div class="form-ok" hidden></div>
+        <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+        <button class="link-btn hidden" type="button" id="forgotBtn">Forgot password?</button>
+      </form>
+      <form id="registerForm" class="auth-form hidden" autocomplete="on">
+        <h2>Create your account</h2>
+        <p class="muted" id="registerSub">Takes 10 seconds. Your data stays on this device.</p>
+        <label>Full name<input type="text" name="name" required autocomplete="name" /></label>
+        <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+        <label>Password<input type="password" name="password" required minlength="6" autocomplete="new-password" /></label>
+        <label class="check"><input type="checkbox" name="demo" checked /> Fill my garage with demo data to explore</label>
+        <div class="form-error" hidden></div>
+        <button class="btn btn-primary btn-block" type="submit">Create account</button>
+      </form>
+      <div class="mode-note" id="modeNote"></div>
+    </div>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <div id="app" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><span class="logo">🚗</span><span>Vehicle Manager</span></div>
+      <nav class="nav" id="nav">
+        <a href="#/dashboard" data-route="dashboard"><span class="ico ico-indigo">📊</span>Dashboard</a>
+        <a href="#/vehicles" data-route="vehicles"><span class="ico ico-blue">🚙</span>Manage Vehicles</a>
+        <a href="#/fuel" data-route="fuel"><span class="ico ico-pink">⛽</span>Fuel Tracking</a>
+        <a href="#/service" data-route="service"><span class="ico ico-green">🔧</span>Service Records</a>
+        <a href="#/insurance" data-route="insurance"><span class="ico ico-purple">🛡️</span>Insurance Alerts</a>
+        <a href="#/puc" data-route="puc"><span class="ico ico-lime">🌿</span>PUC Reminders</a>
+        <a href="#/reminders" data-route="reminders"><span class="ico ico-orange">🔔</span>Smart Reminders<b class="nav-badge" id="navBadge" hidden></b></a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sync" id="syncChip"></div>
+        <div class="me">
+          <div class="avatar" id="avatar">U</div>
+          <div><div class="me-name" id="meName">User</div><div class="me-mail" id="meMail"></div></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn" title="Sign out">⎋ Sign out</button>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+        <div class="crumbs" id="crumbs"></div>
+        <div class="top-actions">
+          <button class="icon-btn" id="themeBtn" title="Toggle dark mode">🌙</button>
+          <button class="icon-btn" id="soundBtn" title="Sound alerts">🔊</button>
+          <button class="icon-btn bell" id="bellBtn" title="Alerts">🔔<b id="bellCount" hidden>0</b></button>
+          <button class="btn btn-primary btn-sm" id="quickAdd">＋ Add</button>
+        </div>
+        <div class="alert-panel hidden" id="alertPanel"></div>
+      </header>
+      <div class="sound-banner hidden" id="soundBanner">🔇 You have alerts — <b>click anywhere</b> to enable alert sounds.</div>
+      <div class="view" id="view"></div>
+    </main>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div class="toasts" id="toasts"></div>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/photos.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

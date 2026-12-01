@@ -1,0 +1,7 @@
+# local tooling / editor
+.claude/
+*.log
+node_modules/
+.firebase/
+# local-only helpers
+start.bat
